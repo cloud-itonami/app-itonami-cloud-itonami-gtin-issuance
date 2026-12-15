@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-cloud-itonami-gtin-iss-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiCloudItonamiGtinIssuance",
+  "ontologySha256": "b188fe3686111e611c4b06b7c27bff39bc06914d049df021f3042b41ad179802",
+  "ontologyMetadataSha256": "90680623e10e4de0e7fe2b0822772d6bd5b520f14174ce4b15e32969eb950fbd",
+  "sdkTreeSha256": "4147606c93589b8f5887dc35769518b142ef90adc1406e34ad138078d9dc82cb",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "0f4793000e3e2fe8e0fad308d404fb0b457f5bdf2cbcc6233469ad847fc917a1"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "971d068a5a7536d221a77fdbaae9c10d987c706dab28cf4262d1f2d40c934932"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "d9ff6726b694c57e089fec2975433564ddcad28e01fd20e161349112db381262"
+    },
+    {
+      "path": "sdk/ontology/actions/approveAllocationRequest.ts",
+      "sha256": "21a5ad187fce8b9f49643352420d4cd7aaf61ffdec7b6a0593e71618b489e499"
+    },
+    {
+      "path": "sdk/ontology/actions/recordLedgerEntry.ts",
+      "sha256": "7e3e73494d0abd2cebc6b3d542ee83b5cdf00919764c748ecb50476bc18e9e55"
+    },
+    {
+      "path": "sdk/ontology/actions/rejectAllocationRequest.ts",
+      "sha256": "ba416fe2ba73a53d494fdffb9f24d0fcbfc63e2e58a1ffe0f2f7bd0c30eddee7"
+    },
+    {
+      "path": "sdk/ontology/actions/runAdvisoryEvaluation.ts",
+      "sha256": "a59edbde6bfc019474b5ec3c9ceb6ba499c0613870e1546498de4499bd3947aa"
+    },
+    {
+      "path": "sdk/ontology/actions/validatePrefix.ts",
+      "sha256": "3040fa260c27efae80060777808d109dfeb1ce813346f2448592c80a0a87baa9"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "a3869e70cdb42e072df08faaeedeb80ce385da97a150554b2f0404d0fd192540"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "c5314193c5a7ec43da1f9c073b7f594de7d6a195e8fc0d82a69f2589ca365a91"
+    },
+    {
+      "path": "sdk/ontology/objects/AllocationAdvisor.ts",
+      "sha256": "6623e8ec40f992e2df59440d7bd75a2ca124d93aee7dad7ad7340eef18701b55"
+    },
+    {
+      "path": "sdk/ontology/objects/AllocationGovernor.ts",
+      "sha256": "efbe4ec0e9dea85d49618c3a81b366f96c66af3dc792b0d7cdb506e428de4a85"
+    },
+    {
+      "path": "sdk/ontology/objects/AllocationLedgerEntry.ts",
+      "sha256": "8c80d338b322ecd28a0f8b42ec3b85b6083c42728650b26889348958e2c72a34"
+    },
+    {
+      "path": "sdk/ontology/objects/BrandOwner.ts",
+      "sha256": "47424efdc6cd33c639c347f14b5d240604f396790f17a68dcd065b6b622be695"
+    },
+    {
+      "path": "sdk/ontology/objects/GtinAllocationRequest.ts",
+      "sha256": "dd6a47a52faaf09eee222d7be2441f0c623410c2dee4d86023c69933a97e34d3"
+    },
+    {
+      "path": "sdk/ontology/objects/PrefixRecord.ts",
+      "sha256": "bf62cdecf2bb32662613e38972c7e062a3457a83c66fab0dc6196ad7d33b6fab"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}

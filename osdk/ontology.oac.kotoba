@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-gtin-issuance
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.gtinissuance.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-gtin-issuance")
+  (:iri-base "https://itonami.cloud/ns/gtin-issuance#")
+
+  (class :gtin-issuance/BrandOwner
+    (:extends [:kotoba/Resource])
+    (:implements [:gtin-issuance/DomainGovernedArtifact])
+    (:primary-key :gtin-issuance/entityId)
+    (:required [:gtin-issuance/entityId :gtin-issuance/ownerName :gtin-issuance/gs1CompanyPrefix :gtin-issuance/registrationDate :gtin-issuance/isActive])
+    (:invariant "A PrefixRecord is only valid if its prefixValue matches the GS1 structural pattern for its declared length and has not expired.")
+    (:meaning "governor"))
+
+  (class :gtin-issuance/GtinAllocationRequest
+    (:extends [:kotoba/Resource])
+    (:implements [:gtin-issuance/DomainGovernedArtifact])
+    (:primary-key :gtin-issuance/entityId)
+    (:required [:gtin-issuance/entityId :gtin-issuance/requestedGtin :gtin-issuance/gtinLength :gtin-issuance/productDescription :gtin-issuance/submittedAt :gtin-issuance/status])
+    (:invariant "No two AllocationLedgerEntry records within the same prefix may share the same allocatedGtin value.")
+    (:meaning "governor"))
+
+  (class :gtin-issuance/PrefixRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:gtin-issuance/DomainGovernedArtifact])
+    (:primary-key :gtin-issuance/entityId)
+    (:required [:gtin-issuance/entityId :gtin-issuance/prefixValue :gtin-issuance/isValid :gtin-issuance/expiryDate :gtin-issuance/lastVerifiedAt])
+    (:invariant "Every allocatedGtin must pass the GS1 modulo-10 check-digit algorithm for its declared length.")
+    (:meaning "governor"))
+
+  (class :gtin-issuance/AllocationLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:gtin-issuance/DomainGovernedArtifact])
+    (:primary-key :gtin-issuance/entityId)
+    (:required [:gtin-issuance/entityId :gtin-issuance/allocatedGtin :gtin-issuance/checkDigitValid :gtin-issuance/allocatedAt :gtin-issuance/sequenceNumber])
+    (:invariant "A GtinAllocationRequest may only transition from pending to approved or rejected; approved requests must produce exactly one AllocationLedge")
+    (:meaning "actor"))
+
+  (class :gtin-issuance/AllocationGovernor
+    (:extends [:kotoba/Resource])
+    (:implements [:gtin-issuance/DomainGovernedArtifact])
+    (:primary-key :gtin-issuance/entityId)
+    (:required [:gtin-issuance/entityId :gtin-issuance/governorPolicy :gtin-issuance/enforcementEnabled :gtin-issuance/lastPolicyUpdate])
+    (:invariant "AllocationAdvisor evaluations are advisory-only and must never block or override a governor-approved allocation.")
+    (:meaning "advisor"))
+
+  (class :gtin-issuance/AllocationAdvisor
+    (:extends [:kotoba/Resource])
+    (:implements [:gtin-issuance/DomainGovernedArtifact])
+    (:primary-key :gtin-issuance/entityId)
+    (:required [:gtin-issuance/entityId :gtin-issuance/advisoryMode :gtin-issuance/duplicateThreshold :gtin-issuance/lastRunAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An advisory actor that recommends GTIN allocation strategies and flags potential duplicates or invalid patterns."))
+
+  (relation :gtin-issuance/holdsPrefix
+    (:from :gtin-issuance/BrandOwner)
+    (:to :gtin-issuance/PrefixRecord)
+    (:foreign-key :gtin-issuance/entityId))
+
+  (relation :gtin-issuance/submitsRequest
+    (:from :gtin-issuance/BrandOwner)
+    (:to :gtin-issuance/GtinAllocationRequest)
+    (:foreign-key :gtin-issuance/entityId))
+
+  (relation :gtin-issuance/producesLedgerEntry
+    (:from :gtin-issuance/GtinAllocationRequest)
+    (:to :gtin-issuance/AllocationLedgerEntry)
+    (:foreign-key :gtin-issuance/entityId))
+
+  (relation :gtin-issuance/governsAllocation
+    (:from :gtin-issuance/AllocationGovernor)
+    (:to :gtin-issuance/GtinAllocationRequest)
+    (:foreign-key :gtin-issuance/entityId))
+
+  (relation :gtin-issuance/advisesGovernor
+    (:from :gtin-issuance/AllocationAdvisor)
+    (:to :gtin-issuance/AllocationGovernor)
+    (:foreign-key :gtin-issuance/entityId))
+
+  (action :gtin-issuance/validate-prefix
+    (:target :gtin-issuance/PrefixRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Runs structural and GS1-spec validation on a prefix record, updating isValid and lastVerifiedAt."))
+
+  (action :gtin-issuance/approve-allocation-request
+    (:target :gtin-issuance/GtinAllocationRequest)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Approves a pending GTIN allocation request after governor checks pass, transitioning status to approved."))
+
+  (action :gtin-issuance/reject-allocation-request
+    (:target :gtin-issuance/GtinAllocationRequest)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Rejects a pending GTIN allocation request with a reason code, transitioning status to rejected."))
+
+  (action :gtin-issuance/record-ledger-entry
+    (:target :gtin-issuance/AllocationLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends an immutable audit-ledger entry for a confirmed GTIN allocation, enforcing sequence uniqueness."))
+
+  (action :gtin-issuance/run-advisory-evaluation
+    (:target :gtin-issuance/AllocationAdvisor)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Triggers the advisor to scan recent allocations and flag potential duplicates or invalid GTIN patterns."))
+
+)
