@@ -1,0 +1,54 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-cloud-itonami-gtin-issuance
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.gtinissuance.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-gtin-issuance")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 7)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "CODE_OF_CONDUCT.md")
+    (:md/role :doc)
+    (:md/bytes 699)
+    (:md/sha256 "1349223e5dc418c6154dd6ee56082d46fddb88064189d9eb8c983328b875938d"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "CONTRIBUTING.md")
+    (:md/role :doc)
+    (:md/bytes 831)
+    (:md/sha256 "39316eded88b8ccd5b1475af49f7ef03f8d9b2a669c82becf0c6b81be7a34787"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "GOVERNANCE.md")
+    (:md/role :doc)
+    (:md/bytes 1293)
+    (:md/sha256 "3cf21c3ca82f483fd1b673a30b9769b9bc9255dfa8c9217b4e2cbf2fb923daa6"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 4975)
+    (:md/sha256 "807b1ed0fe540b8e8d729150247bd2f8f69d33538ee30030fd50c62d56a5441a"))
+
+  (instance :gov/DocumentationArtifact :md/doc-5
+    (:md/path "SECURITY.md")
+    (:md/role :doc)
+    (:md/bytes 1197)
+    (:md/sha256 "29044d477a663393915ead8e32c2f5721c967ba788664694168eaec4e305cc20"))
+
+  (instance :gov/DocumentationArtifact :md/doc-6
+    (:md/path "docs/business-model.md")
+    (:md/role :doc)
+    (:md/bytes 1526)
+    (:md/sha256 "d4720eb24959af4e2e47c0ace51571355ecff93a4f8f3823d05e3f4457bbe253"))
+
+  (instance :gov/DocumentationArtifact :md/doc-7
+    (:md/path "docs/operator-guide.md")
+    (:md/role :doc)
+    (:md/bytes 916)
+    (:md/sha256 "d1fb70fd282046656d1ca6c61100947841fd0c90201fb03061dc31937540b778"))
+
+)

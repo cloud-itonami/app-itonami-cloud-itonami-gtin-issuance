@@ -6,111 +6,91 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :confirmed)
+  (:as-of "2026-12-17")
   (:authority "cloud-itonami/app-itonami-cloud-itonami-gtin-issuance")
   (:iri-base "https://itonami.cloud/ns/gtin-issuance#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :gtin-issuance/BrandOwner
+  (class :gtin-issuance/GtinIssuanceSchemeEntry
     (:extends [:kotoba/Resource])
-    (:implements [:gtin-issuance/DomainGovernedArtifact])
-    (:primary-key :gtin-issuance/entityId)
-    (:required [:gtin-issuance/entityId :gtin-issuance/ownerName :gtin-issuance/gs1CompanyPrefix :gtin-issuance/registrationDate :gtin-issuance/isActive])
-    (:invariant "A PrefixRecord is only valid if its prefixValue matches the GS1 structural pattern for its declared length and has not expired.")
-    (:meaning "governor"))
+    (:implements [:gov/DomainGovernedArtifact :oac/ContentAddressedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :gtin-issuance/schemeEntryId)
+    (:required [:gtin-issuance/schemeEntryId :gtin-issuance/schemeCode :gtin-issuance/canonicalParentScheme :gtin-issuance/codebookDigest :gtin-issuance/revisionLabel])
+    (:invariant "Confirmed deterministically from official codebook + itonami/ontology/oac-keisan-shushu.kotoba.")
+    (:meaning "Canonical scheme entry implementing oac.ContentAddressedArtifact (GTIN-ISSUANCE)"))
 
-  (class :gtin-issuance/GtinAllocationRequest
+  (class :gtin-issuance/GtinIssuanceConceptNode
     (:extends [:kotoba/Resource])
-    (:implements [:gtin-issuance/DomainGovernedArtifact])
-    (:primary-key :gtin-issuance/entityId)
-    (:required [:gtin-issuance/entityId :gtin-issuance/requestedGtin :gtin-issuance/gtinLength :gtin-issuance/productDescription :gtin-issuance/submittedAt :gtin-issuance/status])
-    (:invariant "No two AllocationLedgerEntry records within the same prefix may share the same allocatedGtin value.")
-    (:meaning "governor"))
+    (:implements [:gov/DomainGovernedArtifact :oac/ContentAddressedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :gtin-issuance/conceptNodeId)
+    (:required [:gtin-issuance/conceptNodeId :gtin-issuance/classificationCode :gtin-issuance/canonicalLabel :gtin-issuance/hierarchyDepth :gtin-issuance/parentConceptCode :gtin-issuance/schemeEntryId])
+    (:invariant "Every concept node binds to a schemeEntryId and official classificationCode.")
+    (:meaning "Individual node in GTIN-ISSUANCE hierarchy"))
 
-  (class :gtin-issuance/PrefixRecord
+  (class :gtin-issuance/GtinIssuanceCrosswalkEdge
     (:extends [:kotoba/Resource])
-    (:implements [:gtin-issuance/DomainGovernedArtifact])
-    (:primary-key :gtin-issuance/entityId)
-    (:required [:gtin-issuance/entityId :gtin-issuance/prefixValue :gtin-issuance/isValid :gtin-issuance/expiryDate :gtin-issuance/lastVerifiedAt])
-    (:invariant "Every allocatedGtin must pass the GS1 modulo-10 check-digit algorithm for its declared length.")
-    (:meaning "governor"))
+    (:implements [:gov/DomainGovernedArtifact :oac/ContentAddressedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :gtin-issuance/crosswalkEdgeId)
+    (:required [:gtin-issuance/crosswalkEdgeId :gtin-issuance/targetSchemeCode :gtin-issuance/targetConceptCode :gtin-issuance/mappingRelation :gtin-issuance/conceptNodeId])
+    (:invariant "Crosswalk edges carry non-empty targetSchemeCode and explicit mappingRelation.")
+    (:meaning "Cross-scheme semantic mapping edge for GTIN-ISSUANCE"))
 
-  (class :gtin-issuance/AllocationLedgerEntry
+  (class :gtin-issuance/GtinIssuanceReceipt
     (:extends [:kotoba/Resource])
-    (:implements [:gtin-issuance/DomainGovernedArtifact])
-    (:primary-key :gtin-issuance/entityId)
-    (:required [:gtin-issuance/entityId :gtin-issuance/allocatedGtin :gtin-issuance/checkDigitValid :gtin-issuance/allocatedAt :gtin-issuance/sequenceNumber])
-    (:invariant "A GtinAllocationRequest may only transition from pending to approved or rejected; approved requests must produce exactly one AllocationLedge")
-    (:meaning "actor"))
+    (:implements [:gov/DomainGovernedArtifact :oac/ContentAddressedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :gtin-issuance/receiptId)
+    (:required [:gtin-issuance/receiptId :gtin-issuance/rootCid :gtin-issuance/storageBackend :gtin-issuance/verifiedAt :gtin-issuance/schemeEntryId])
+    (:invariant "r2Used=false; every receipt records a valid CIDv1 rootCid.")
+    (:meaning "Content-addressed Backblaze B2 persistence receipt for GTIN-ISSUANCE"))
 
-  (class :gtin-issuance/AllocationGovernor
-    (:extends [:kotoba/Resource])
-    (:implements [:gtin-issuance/DomainGovernedArtifact])
-    (:primary-key :gtin-issuance/entityId)
-    (:required [:gtin-issuance/entityId :gtin-issuance/governorPolicy :gtin-issuance/enforcementEnabled :gtin-issuance/lastPolicyUpdate])
-    (:invariant "AllocationAdvisor evaluations are advisory-only and must never block or override a governor-approved allocation.")
-    (:meaning "advisor"))
+  (relation :gtin-issuance/schemeToConceptNodes
+    (:from :gtin-issuance/GtinIssuanceSchemeEntry)
+    (:to :gtin-issuance/GtinIssuanceConceptNode)
+    (:foreign-key :gtin-issuance/schemeEntryId))
 
-  (class :gtin-issuance/AllocationAdvisor
-    (:extends [:kotoba/Resource])
-    (:implements [:gtin-issuance/DomainGovernedArtifact])
-    (:primary-key :gtin-issuance/entityId)
-    (:required [:gtin-issuance/entityId :gtin-issuance/advisoryMode :gtin-issuance/duplicateThreshold :gtin-issuance/lastRunAt])
-    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "An advisory actor that recommends GTIN allocation strategies and flags potential duplicates or invalid patterns."))
+  (relation :gtin-issuance/conceptToCrosswalkEdges
+    (:from :gtin-issuance/GtinIssuanceConceptNode)
+    (:to :gtin-issuance/GtinIssuanceCrosswalkEdge)
+    (:foreign-key :gtin-issuance/conceptNodeId))
 
-  (relation :gtin-issuance/holdsPrefix
-    (:from :gtin-issuance/BrandOwner)
-    (:to :gtin-issuance/PrefixRecord)
-    (:foreign-key :gtin-issuance/entityId))
+  (relation :gtin-issuance/schemeToReceipts
+    (:from :gtin-issuance/GtinIssuanceSchemeEntry)
+    (:to :gtin-issuance/GtinIssuanceReceipt)
+    (:foreign-key :gtin-issuance/schemeEntryId))
 
-  (relation :gtin-issuance/submitsRequest
-    (:from :gtin-issuance/BrandOwner)
-    (:to :gtin-issuance/GtinAllocationRequest)
-    (:foreign-key :gtin-issuance/entityId))
+  (cross-relation :gtin-issuance/gtinIssuanceToRepositoryAnchor
+    (:from :gtin-issuance/GtinIssuanceSchemeEntry)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :gtin-issuance/repositoryAnchorId))
 
-  (relation :gtin-issuance/producesLedgerEntry
-    (:from :gtin-issuance/GtinAllocationRequest)
-    (:to :gtin-issuance/AllocationLedgerEntry)
-    (:foreign-key :gtin-issuance/entityId))
+  (cross-relation :gtin-issuance/gtinIssuanceToCanonicalParent
+    (:from :gtin-issuance/GtinIssuanceSchemeEntry)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/BunruiTaikeiScheme)
+    (:foreign-key :gtin-issuance/canonicalTargetId))
 
-  (relation :gtin-issuance/governsAllocation
-    (:from :gtin-issuance/AllocationGovernor)
-    (:to :gtin-issuance/GtinAllocationRequest)
-    (:foreign-key :gtin-issuance/entityId))
-
-  (relation :gtin-issuance/advisesGovernor
-    (:from :gtin-issuance/AllocationAdvisor)
-    (:to :gtin-issuance/AllocationGovernor)
-    (:foreign-key :gtin-issuance/entityId))
-
-  (action :gtin-issuance/validate-prefix
-    (:target :gtin-issuance/PrefixRecord)
+  (action :gtin-issuance/confirm-taxonomy-scheme
+    (:target :gtin-issuance/GtinIssuanceSchemeEntry)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Runs structural and GS1-spec validation on a prefix record, updating isValid and lastVerifiedAt."))
+    (:meaning "Confirm GTIN-ISSUANCE scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run."))
 
-  (action :gtin-issuance/approve-allocation-request
-    (:target :gtin-issuance/GtinAllocationRequest)
+  (action :gtin-issuance/register-concept-node
+    (:target :gtin-issuance/GtinIssuanceConceptNode)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Approves a pending GTIN allocation request after governor checks pass, transitioning status to approved."))
+    (:meaning "Deterministically register a GTIN-ISSUANCE concept node from the official codebook."))
 
-  (action :gtin-issuance/reject-allocation-request
-    (:target :gtin-issuance/GtinAllocationRequest)
+  (action :gtin-issuance/record-crosswalk-edge
+    (:target :gtin-issuance/GtinIssuanceCrosswalkEdge)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Rejects a pending GTIN allocation request with a reason code, transitioning status to rejected."))
-
-  (action :gtin-issuance/record-ledger-entry
-    (:target :gtin-issuance/AllocationLedgerEntry)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Appends an immutable audit-ledger entry for a confirmed GTIN allocation, enforcing sequence uniqueness."))
-
-  (action :gtin-issuance/run-advisory-evaluation
-    (:target :gtin-issuance/AllocationAdvisor)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Triggers the advisor to scan recent allocations and flag potential duplicates or invalid GTIN patterns."))
+    (:meaning "Record a verified crosswalk edge from GTIN-ISSUANCE."))
 
 )
