@@ -2,9 +2,31 @@ export const REPO_FULL_NAME = "cloud-itonami/app-itonami-cloud-itonami-gtin-issu
 export const ONTOLOGY_RID = "ri.ontology.main.ontology.cloud-itonami-app-itonami-cloud-itonami-gtin-iss-v1" as const;
 export const ONTOLOGY_NAMESPACE = "cloud.itonami.gtinissuance" as const;
 export const ONTOLOGY_API_NAME = "cloudItonamiAppItonamiCloudItonamiGtinIssuance" as const;
-export const ONTOLOGY_DISPLAY_NAME = "GS1 Prefix & GTIN Allocation Service" as const;
-export const ONTOLOGY_SUMMARY = "Ontology for an independent service that gates GTIN allocation within a GS1 company prefix already held by a brand owner, enforcing prefix validity, GTIN check-digit correctness, and allocation unique" as const;
-export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
+export const ONTOLOGY_DISPLAY_NAME = "GTIN-ISSUANCE Canonical Taxonomy" as const;
+export const ONTOLOGY_SUMMARY = "GTIN-ISSUANCE: cloud-itonami-gtin-issuance" as const;
+export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
+export const CROSS_ONTOLOGY_MODE = true as const;
+export const ONTOLOGY_VERIFICATION_STATE = "confirmed" as const;
+export const CANONICAL_PARENT_OBJECT = "oac.BunruiTaikeiScheme" as const;
+export const CANONICAL_PARENT_INTERFACE = "oac.ContentAddressedArtifact" as const;
+export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.BunruiTaikeiScheme)"] as const;
+export const CROSS_ONTOLOGY_LINKS = [
+  {
+    "apiName": "gtinIssuanceToRepositoryAnchor",
+    "fromObject": "GtinIssuanceSchemeEntry",
+    "targetObject": "gov.RepositoryAnchor",
+    "targetOntology": "west-manifest.governance-core",
+    "foreignKey": "repositoryAnchorId"
+  },
+  {
+    "apiName": "gtinIssuanceToCanonicalParent",
+    "fromObject": "GtinIssuanceSchemeEntry",
+    "targetObject": "oac.BunruiTaikeiScheme",
+    "targetOntology": "itonami.oac.keisan.shushu",
+    "foreignKey": "canonicalTargetId"
+  }
+] as const;
+export const MD_DOCS_INDEXED = 7 as const;
 export const SDK_PACKAGE_NAME = "@itonami/gtin-issuance-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
@@ -17,33 +39,23 @@ export const GOVERNANCE_STATUSES = ["admitted", "passed", "recorded", "blocked"]
 export type GovernanceStatus = (typeof GOVERNANCE_STATUSES)[number];
 
 export const OBJECT_TYPE_PRIMARY_KEYS = {
-  "BrandOwner": "entityId",
-  "GtinAllocationRequest": "entityId",
-  "PrefixRecord": "entityId",
-  "AllocationLedgerEntry": "entityId",
-  "AllocationGovernor": "entityId",
-  "AllocationAdvisor": "entityId"
+  "GtinIssuanceSchemeEntry": "schemeEntryId",
+  "GtinIssuanceConceptNode": "conceptNodeId",
+  "GtinIssuanceCrosswalkEdge": "crosswalkEdgeId",
+  "GtinIssuanceReceipt": "receiptId"
 } as const;
 export const ACTION_BINDINGS = {
-  "validate-prefix": {
-    "objectType": "PrefixRecord",
-    "primaryKey": "entityId"
+  "confirm-taxonomy-scheme": {
+    "objectType": "GtinIssuanceSchemeEntry",
+    "primaryKey": "schemeEntryId"
   },
-  "approve-allocation-request": {
-    "objectType": "GtinAllocationRequest",
-    "primaryKey": "entityId"
+  "register-concept-node": {
+    "objectType": "GtinIssuanceConceptNode",
+    "primaryKey": "conceptNodeId"
   },
-  "reject-allocation-request": {
-    "objectType": "GtinAllocationRequest",
-    "primaryKey": "entityId"
-  },
-  "record-ledger-entry": {
-    "objectType": "AllocationLedgerEntry",
-    "primaryKey": "entityId"
-  },
-  "run-advisory-evaluation": {
-    "objectType": "AllocationAdvisor",
-    "primaryKey": "entityId"
+  "record-crosswalk-edge": {
+    "objectType": "GtinIssuanceCrosswalkEdge",
+    "primaryKey": "crosswalkEdgeId"
   }
 } as const;
 export type ActionApiName = keyof typeof ACTION_BINDINGS;
